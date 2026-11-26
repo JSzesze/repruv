@@ -450,28 +450,30 @@ export function renderFxPost(post: FxPost): XMarkdownResult {
   };
 }
 
-export function parseXStatusUrl(rawUrl: string) {
+const X_HOSTS = new Set(["x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"]);
+
+export function matchXStatusUrl(rawUrl: string) {
   let url: URL;
   try {
     url = new URL(rawUrl);
   } catch {
-    throw new Error("Enter a complete X or Twitter URL.");
+    return null;
   }
 
-  const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
-  if (hostname !== "x.com" && hostname !== "twitter.com") {
-    throw new Error("Only x.com and twitter.com URLs are supported.");
-  }
+  if (!X_HOSTS.has(url.hostname)) return null;
+  return /^\/(i\/web|[\w]+)\/(status|article)\/(\d+)(?:\/|$)/i.exec(url.pathname);
+}
 
-  const match = url.pathname.match(/^\/([^/]+)\/(?:status|article)\/(\d+)/i);
-  if (!match || match[1].toLowerCase() === "i") {
+export function parseXStatusUrl(rawUrl: string) {
+  const match = matchXStatusUrl(rawUrl);
+  if (!match || (match[2].toLowerCase() === "article" && /^i(?:\/|$)/i.test(match[1]))) {
     throw new Error(
       "Use the post URL (x.com/user/status/…) or author article URL (x.com/user/article/…).",
     );
   }
 
   return {
-    id: match[2],
-    username: match[1],
+    id: match[3],
+    username: match[1].toLowerCase() === "i/web" ? "i" : match[1],
   };
 }

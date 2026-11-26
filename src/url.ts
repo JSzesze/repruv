@@ -1,5 +1,6 @@
 import { resolve4, resolve6 } from "node:dns/promises";
 import { isIP } from "node:net";
+import { matchXStatusUrl } from "./x-to-markdown";
 
 const BLOCKED_HOST_SUFFIXES = [".internal", ".local", ".localhost"];
 
@@ -116,14 +117,5 @@ export async function cacheKeyForUrl(normalizedUrl: string) {
 }
 
 export function isXStatusUrl(rawUrl: string) {
-  try {
-    const url = new URL(rawUrl);
-    return (
-      (url.hostname === "x.com" || url.hostname === "www.x.com" ||
-        url.hostname === "twitter.com" || url.hostname === "www.twitter.com") &&
-      /^\/[^/]+\/(?:status|article)\/\d+/.test(url.pathname)
-    );
-  } catch {
-    return false;
-  }
+  return matchXStatusUrl(rawUrl) !== null;
 }
