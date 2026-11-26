@@ -42,6 +42,15 @@ headers. `contentStatus: "preview"` indicates an explicit paywall marker; `artic
 does not certify completeness. Errors have stable codes and are never cached as
 articles; repeated extraction failures include `Retry-After`.
 
+X results include `xContent.kind` (`article`, `tweet`, or `thread`) and the
+author's display name and handle when available. Thread Markdown contains the
+same-author reply chain in reading order, with a horizontal rule between posts.
+`xContent.postCount` counts the posts returned and `xContent.firstPostEnd` is
+the UTF-8 byte offset immediately after the first post. Repruv limits threads
+to 50 posts and 512 KiB of Markdown. `xContent.partial` is true when
+conversation data is unavailable, Repruv sees a gap, or it reaches a limit.
+Partial results are cached for at most one hour.
+
 ## Extraction order
 
 1. X/Twitter URLs use the FxTwitter adapter and Distill's Draft.js-aware renderer.

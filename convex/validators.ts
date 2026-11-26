@@ -13,4 +13,12 @@ export const extractionResult = v.object({
   version: v.literal(1),
   contentStatus: v.optional(v.union(v.literal("article"), v.literal("preview"))),
   extractorVersion: v.optional(v.string()),
+  xContent: v.optional(v.object({
+    kind: v.union(v.literal("article"), v.literal("tweet"), v.literal("thread")),
+    author: v.optional(v.string()),
+    handle: v.optional(v.string()),
+    postCount: v.optional(v.number()),
+    firstPostEnd: v.optional(v.number()),
+    partial: v.optional(v.boolean()),
+  })),
 });

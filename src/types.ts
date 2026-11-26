@@ -11,6 +11,15 @@ export interface ExtractionStats {
   words: number;
 }
 
+export interface XContent {
+  kind: "article" | "tweet" | "thread";
+  author?: string;
+  handle?: string;
+  postCount?: number;
+  firstPostEnd?: number;
+  partial?: boolean;
+}
+
 export interface StoredExtraction {
   author: string | null;
   expiresAt: string;
@@ -25,6 +34,7 @@ export interface StoredExtraction {
   coverImage?: string;
   contentStatus?: "article" | "preview";
   extractorVersion?: string;
+  xContent?: XContent;
 }
 
 export interface ExtractionResponse extends StoredExtraction {

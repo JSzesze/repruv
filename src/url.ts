@@ -111,8 +111,8 @@ export async function cacheKeyForUrl(normalizedUrl: string) {
     new TextEncoder().encode(normalizedUrl),
   );
   const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  // Invalidate older results that discarded article artwork metadata.
-  return `results/v5/${hash}.json`;
+  // Refresh X results that were cached before thread extraction.
+  return `results/${isXStatusUrl(normalizedUrl) ? "v6" : "v5"}/${hash}.json`;
 }
 
 export function isXStatusUrl(rawUrl: string) {

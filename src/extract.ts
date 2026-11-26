@@ -658,9 +658,10 @@ export async function extractUrl(env: ExtractionEnv, sourceUrl: string, ttlSecon
     }
   }
 
+  const cacheSeconds = extracted.xContent?.partial ? Math.min(ttlSeconds, 3600) : ttlSeconds;
   return {
     ...extracted,
-    expiresAt: new Date(startedAt.getTime() + ttlSeconds * 1000).toISOString(),
+    expiresAt: new Date(startedAt.getTime() + cacheSeconds * 1000).toISOString(),
     fetchedAt: startedAt.toISOString(),
     version: 1,
   };

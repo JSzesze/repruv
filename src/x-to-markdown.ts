@@ -44,18 +44,23 @@ type FxArticle = {
   title?: string;
 };
 
-type FxTweet = {
+type FxMedia = {
+  altText?: string;
+  type?: string;
+  url?: string;
+};
+
+export type FxPost = {
+  id?: string;
+  type?: string;
   article?: FxArticle;
   author?: {
+    id?: string;
     name?: string;
     screen_name?: string;
   };
-  created_at?: string;
-  media?: Array<{
-    altText?: string;
-    type?: string;
-    url?: string;
-  }>;
+  media?: FxMedia[] | { all?: FxMedia[] };
+  replying_to?: { screen_name?: string; status?: string } | null;
   text?: string;
 };
 
@@ -392,31 +397,34 @@ function renderBlocks(article: FxArticle) {
   };
 }
 
-function getTweet(payload: unknown): FxTweet | null {
-  const root = asRecord(payload);
-  const tweet = asRecord(root?.tweet);
-  return tweet ? (tweet as FxTweet) : null;
+export function renderFxPostBody(post: FxPost): string {
+  const parts: string[] = [];
+  const text = asString(post.text)?.trim();
+  if (text) parts.push(text);
+  const media = Array.isArray(post.media) ? post.media : post.media?.all;
+  for (const { url, type, altText } of media ?? []) {
+    if (!url) continue;
+    parts.push(type === "video" ? `[Video](${url})` : `![${altText ?? ""}](${url})`);
+  }
+  return parts.join("\n\n").replace(/\r\n?/g, "\n");
 }
 
-export function convertFxTwitterPayload(payload: unknown): XMarkdownResult {
-  const tweet = getTweet(payload);
-  if (!tweet) throw new Error("FxTwitter did not return a tweet.");
-
-  const username = tweet.author?.screen_name;
-  const author = tweet.author?.name
-    ? `${tweet.author.name}${username ? ` (@${username})` : ""}`
+export function renderFxPost(post: FxPost): XMarkdownResult {
+  const username = post.author?.screen_name;
+  const author = post.author?.name
+    ? `${post.author.name}${username ? ` (@${username})` : ""}`
     : username
       ? `@${username}`
       : null;
 
-  if (tweet.article) {
-    const title = tweet.article.title?.trim() || "Untitled X Article";
-    const rendered = renderBlocks(tweet.article);
-    const cover = mediaUrl(tweet.article.cover_media);
+  if (post.article) {
+    const title = post.article.title?.trim() || "Untitled X Article";
+    const rendered = renderBlocks(post.article);
+    const cover = mediaUrl(post.article.cover_media);
     const parts = [`# ${title}`];
     if (cover) parts.push(`![Cover image](${cover})`);
     if (rendered.markdown) parts.push(rendered.markdown);
-    else if (tweet.article.preview_text?.trim()) parts.push(tweet.article.preview_text.trim());
+    else if (post.article.preview_text?.trim()) parts.push(post.article.preview_text.trim());
 
     return {
       author,
@@ -430,15 +438,8 @@ export function convertFxTwitterPayload(payload: unknown): XMarkdownResult {
   const title = username ? `Post by @${username}` : "X Post";
   const parts = [`# ${title}`];
   if (author) parts.push(`**${author}**`);
-  if (tweet.text?.trim()) parts.push(tweet.text.trim());
-  for (const media of tweet.media ?? []) {
-    if (!media.url) continue;
-    parts.push(
-      media.type === "video"
-        ? `[Video](${media.url})`
-        : `![${media.altText ?? ""}](${media.url})`,
-    );
-  }
+  const body = renderFxPostBody(post);
+  if (body) parts.push(body);
 
   return {
     author,
