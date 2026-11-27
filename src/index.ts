@@ -1,6 +1,7 @@
 import { recordUsage } from "./analytics";
 import { readCachedResult, resultAgeSeconds } from "./cache";
 import { relayBrowserRequest } from "./browser-relay";
+import { linkCover } from "./link-cover";
 import type { ExtractionResponse, StoredExtraction } from "./types";
 import type { Env } from "./worker-types";
 import { cacheKeyForUrl, normalizeUrl } from "./url";
@@ -489,6 +490,7 @@ export default {
       });
     }
     if (url.pathname === "/api/internal/browser") return relayBrowserRequest(request, env);
+    if (url.pathname === "/api/internal/link-cover") return linkCover(request, env.REPRUV_SERVICE_TOKEN);
     if (url.pathname === "/health") {
       return json({ ok: true, service: "url-to-markdown", version: 1 });
     }
